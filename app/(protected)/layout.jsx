@@ -51,7 +51,8 @@ export default function ProtectedLayout({ children }) {
   if (isJess(user)) {
     allowedPaths.push(
       "/work-bookings",
-      "/compliance-checks"
+      "/compliance-checks",
+      "/service-providers"
     );
   }
 
