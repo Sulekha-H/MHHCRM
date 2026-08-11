@@ -388,8 +388,10 @@ export default function StaffHandoverPage() {
 
     if (clerkId && staffId && clerkId === staffId) return true;
     if (clerkEmail && staffEmail) {
-        const clerkPrefix = clerkEmail.split('@')[0];
-        const staffPrefix = staffEmail.split('@')[0];
+        let clerkPrefix = clerkEmail.split('@')[0];
+        let staffPrefix = staffEmail.split('@')[0];
+        if (clerkPrefix === 'jess') clerkPrefix = 'jessica';
+        if (staffPrefix === 'jess') staffPrefix = 'jessica';
         if (clerkPrefix === staffPrefix && clerkPrefix.length > 1) return true;
     }
 
@@ -400,6 +402,10 @@ export default function StaffHandoverPage() {
     const dateStr = format(date, 'yyyy-MM-dd');
     const staffEmailPrefix = getEmailUsername(staffMember.email || staffMember.Email).toLowerCase();
     const staffId = (staffMember.id || staffMember.ID || "").toString();
+
+    const loggedInEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase() || "";
+    let loggedInPrefix = getEmailUsername(loggedInEmail);
+    if (loggedInPrefix === 'jess') loggedInPrefix = 'jessica';
 
     const results = [];
     handovers.forEach(h => {
@@ -418,31 +424,34 @@ export default function StaffHandoverPage() {
       if (h.entries && Array.isArray(h.entries)) {
           h.entries.forEach(entry => {
               if (entry.deleted) return;
-              let isRecipient = false;
+
+              let isRecipientForViewer = false;
               if (entry.type === 'OFFICE') {
-                isRecipient = STAFF_GROUPS.OFFICE.members.includes(staffEmailPrefix);
+                isRecipientForViewer = STAFF_GROUPS.OFFICE.members.includes(loggedInPrefix);
               } else if (entry.type === 'SW_OFFICE') {
-                isRecipient = STAFF_GROUPS.SW_OFFICE.members.includes(staffEmailPrefix);
+                isRecipientForViewer = STAFF_GROUPS.SW_OFFICE.members.includes(loggedInPrefix);
               } else if (entry.type === 'SPECIFIC') {
-                // Specific recipients are stored by ID, but we should also check synthesis compatibility
-                isRecipient = entry.recipients?.some(rid => {
+                isRecipientForViewer = entry.recipients?.some(rid => {
                     const rStaff = findStaffByAny(rid, null);
-                    return rStaff && getEmailUsername(rStaff.email || rStaff.Email).toLowerCase() === staffEmailPrefix;
+                    return rStaff && getEmailUsername(rStaff.email || rStaff.Email).toLowerCase() === loggedInPrefix;
                 });
               }
 
+              const isViewerCreator = isCurrentUser(staffMember);
               if (isCreator) {
-                  results.push({
-                      ...h,
-                      entry: entry,
-                      isCreator
-                  });
+                  if (isViewerCreator || isRecipientForViewer) {
+                      results.push({
+                          ...h,
+                          entry: entry,
+                          isCreator
+                      });
+                  }
               }
           });
       }
     });
     return results;
-  }, [handovers, findStaffByAny]);
+  }, [handovers, findStaffByAny, user, isCurrentUser]);
 
   const navigateWeek = (direction) => {
     setCurrentWeekStart(prev => addDays(prev, direction * 7));
@@ -1082,18 +1091,19 @@ export default function StaffHandoverPage() {
                 </h4>
                 {selectedCell.handover.entries?.map((entry, idx) => {
                     if (entry.deleted) return null;
-                    const staffEmailPrefix = getEmailUsername(selectedCell.user.email || selectedCell.user.Email).toLowerCase();
-                    const staffId = (selectedCell.user.id || selectedCell.user.ID || "").toString();
+                    const loggedInEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase() || "";
+                    let loggedInPrefix = getEmailUsername(loggedInEmail);
+                    if (loggedInPrefix === 'jess') loggedInPrefix = 'jessica';
 
                     let isRecipient = false;
                     if (entry.type === 'OFFICE') {
-                      isRecipient = STAFF_GROUPS.OFFICE.members.includes(staffEmailPrefix);
+                      isRecipient = STAFF_GROUPS.OFFICE.members.includes(loggedInPrefix);
                     } else if (entry.type === 'SW_OFFICE') {
-                      isRecipient = STAFF_GROUPS.SW_OFFICE.members.includes(staffEmailPrefix);
+                      isRecipient = STAFF_GROUPS.SW_OFFICE.members.includes(loggedInPrefix);
                     } else if (entry.type === 'SPECIFIC') {
                       isRecipient = entry.recipients?.some(rid => {
                           const rStaff = findStaffByAny(rid);
-                          return rStaff && getEmailUsername(rStaff.email || rStaff.Email).toLowerCase() === staffEmailPrefix;
+                          return rStaff && getEmailUsername(rStaff.email || rStaff.Email).toLowerCase() === loggedInPrefix;
                       });
                     }
 
