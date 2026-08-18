@@ -52,7 +52,8 @@ export default function ProtectedLayout({ children }) {
     allowedPaths.push(
       "/work-bookings",
       "/compliance-checks",
-      "/service-providers"
+      "/service-providers",
+      "/residents"
     );
   }
 
