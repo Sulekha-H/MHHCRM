@@ -136,7 +136,7 @@ export default function SidebarNavigation() {
               .filter(item => {
                 if (!isSCStaff) return true;
                 const allowedNames = ["Dashboard", "Staff Handover", "TeamUp Calendar"];
-                if (isSW) {
+                if (isSW || isJess(user)) {
                   allowedNames.push("Standard Residents");
                 }
                 return allowedNames.includes(item.name);

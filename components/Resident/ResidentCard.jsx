@@ -117,18 +117,20 @@ export default function ResidentCard({ resident, onEdit, onViewDetails, onDelete
               </div>
             </div>
             <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(resident);
-                }}
-                className="text-slate-400 hover:text-slate-600"
-                title="Edit Resident"
-              >
-                <Edit className="w-4 h-4" />
-              </Button>
+              {onEdit && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(resident);
+                  }}
+                  className="text-slate-400 hover:text-slate-600"
+                  title="Edit Resident"
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+              )}
               {onDelete && (
                 <Button
                   variant="ghost"

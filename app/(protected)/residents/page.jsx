@@ -16,6 +16,7 @@ import ResidentForm_Supabase from "@/components/Resident/ResidentForm";
 import ResidentCard from "@/components/Resident/ResidentCard";
 import ResidentDetailModal from "@/components/Resident/ResidentDetailModal";
 import { logActivity, ACTIONS, ENTITIES } from "@/lib/activityUtils";
+import { isJess } from "@/lib/permissions";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +39,7 @@ export default function Residents_Supabase() {
   const [activeTab, setActiveTab] = useState("all");
   const [expandedProperties, setExpandedProperties] = useState(new Set());
   const [viewingResident, setViewingResident] = useState(null);
+  const canEdit = !isJess(user);
 
 useEffect(() => {
   if (supabase) { // Ensure supabase client is available
@@ -929,15 +931,17 @@ useEffect(() => {
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Standard Residents</h1>
           <p className="text-slate-600">Manage supported housing residents and their information</p>
         </div>
-        <div className="flex gap-3">
-          <Button
-            onClick={() => setShowForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 shadow-sm"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add New Resident
-          </Button>
-        </div>
+        {canEdit && (
+          <div className="flex gap-3">
+            <Button
+              onClick={() => setShowForm(true)}
+              className="bg-blue-600 hover:bg-blue-700 shadow-sm"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add New Resident
+            </Button>
+          </div>
+        )}
       </div>
 
       <Card className="mb-6 mx-6">
@@ -1007,12 +1011,12 @@ useEffect(() => {
           accommodations={accommodations}
           properties={properties}
           onClose={() => setViewingResident(null)}
-          onEdit={(resident) => {
+          onEdit={canEdit ? (resident) => {
             setViewingResident(null);
             handleEdit(resident);
-          }}
-          onDelete={handleDelete}
-          isAdmin={true}
+          } : null}
+          onDelete={canEdit ? handleDelete : null}
+          isAdmin={canEdit}
         />
       )}
 
@@ -1076,12 +1080,12 @@ useEffect(() => {
                               key={resident.ID}
                               resident={resident}
                               accommodations={accommodations}
-                              onEdit={handleEdit}
+                              onEdit={canEdit ? handleEdit : null}
                               onViewDetails={handleViewDetails}
-                              onDelete={handleDelete}
+                              onDelete={canEdit ? handleDelete : null}
                               getSupportLevelColor={getSupportLevelColor}
                               getStatusColor={getStatusColor}
-                              isAdmin={true}
+                              isAdmin={canEdit}
                             />
                           ))}
                         </div>
@@ -1135,12 +1139,12 @@ useEffect(() => {
                                   key={resident.ID}
                                   resident={resident}
                                   accommodations={accommodations}
-                                  onEdit={handleEdit}
+                                  onEdit={canEdit ? handleEdit : null}
                                   onViewDetails={handleViewDetails}
-                                  onDelete={handleDelete}
+                                  onDelete={canEdit ? handleDelete : null}
                                   getSupportLevelColor={getSupportLevelColor}
                                   getStatusColor={getStatusColor}
-                                  isAdmin={true}
+                                  isAdmin={canEdit}
                                 />
                               ))}
                             </div>
@@ -1166,7 +1170,7 @@ useEffect(() => {
             <p className="text-slate-500 mb-4">
               {searchTerm ? "Try adjusting your search terms" : "Get started by adding your first resident"}
             </p>
-            {!searchTerm && (
+            {!searchTerm && canEdit && (
               <Button onClick={() => setShowForm(true)} className="bg-blue-600 hover:bg-blue-700">
                 <Plus className="w-4 h-4 mr-2" />
                 Add First Resident
